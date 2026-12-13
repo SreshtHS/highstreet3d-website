@@ -1,0 +1,22 @@
+# Serves the dopplr.info website (SreshtHS/dopplr-us-website, branch main) on highstreet3d.co.
+# No content lives here: every run copies the live site and deploys it to GitHub Pages.
+name: Mirror dopplr.info to highstreet3d.co
+on:
+  schedule: [{cron: '17 * * * *'}]   # hourly, so site edits reach highstreet3d.co within ~1h
+  workflow_dispatch:
+  push: {branches: [main]}
+permissions: {contents: read, pages: write, id-token: write}
+concurrency: {group: pages, cancel-in-progress: true}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: SreshtHS/dopplr-us-website, ref: main, path: site}
+      - run: rm -rf site/.git site/.github && echo highstreet3d.co > site/CNAME
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - id: d
+        uses: actions/deploy-pages@v4
